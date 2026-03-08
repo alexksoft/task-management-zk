@@ -6,18 +6,19 @@ import org.springframework.context.annotation.Configuration;
 import org.zkoss.zk.au.http.DHtmlUpdateServlet;
 import org.zkoss.zk.ui.http.DHtmlLayoutServlet;
 
-import javax.servlet.Servlet;
-
 @Configuration
 public class ZkConfig {
 
     @Bean
-    public ServletRegistrationBean<Servlet> zkLoader() {
-        return new ServletRegistrationBean<>(new DHtmlLayoutServlet(), "*.zul");
+    public ServletRegistrationBean<DHtmlLayoutServlet> zkLoader() {
+        ServletRegistrationBean<DHtmlLayoutServlet> reg = new ServletRegistrationBean<>(new DHtmlLayoutServlet(), "*.zul");
+        reg.setLoadOnStartup(1);
+        reg.addInitParameter("update-uri", "/zkau");
+        return reg;
     }
 
     @Bean
-    public ServletRegistrationBean<Servlet> auEngine() {
+    public ServletRegistrationBean<DHtmlUpdateServlet> auEngine() {
         return new ServletRegistrationBean<>(new DHtmlUpdateServlet(), "/zkau/*");
     }
 }

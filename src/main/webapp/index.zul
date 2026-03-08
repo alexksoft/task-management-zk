@@ -14,8 +14,8 @@
             border="none" width="100%" height="100%">
         <div sclass="auth-container">
             <div sclass="auth-card">
-                <h1>Task Manager</h1>
-                <h2>${vm.login ? 'Welcome Back' : 'Create Account'}</h2>
+                <div>Task Manager</div>
+                <div>${vm.login ? 'Welcome Back' : 'Create Account'}</div>
                 
                 <div sclass="form-group" visible="@load(!vm.login)">
                     <label>Name</label>

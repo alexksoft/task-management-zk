@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zk>
+    <style>
+        .dashboard { padding: 20px; background: #f5f5f5; min-height: 100vh; }
+        .header { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 20px; }
+        .stat-card { background: white; padding: 20px; border-radius: 10px; text-align: center; }
+        .stat-value { font-size: 32px; font-weight: bold; color: #667eea; }
+        .stat-label { color: #666; margin-top: 5px; }
+        .task-section { background: white; padding: 20px; border-radius: 10px; }
+        .ai-panel { position: fixed; right: 20px; bottom: 20px; width: 350px; background: white; border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.2); padding: 20px; }
+        .ai-header { font-weight: bold; margin-bottom: 15px; color: #667eea; }
+    </style>
+
+    <window apply="org.zkoss.bind.BindComposer" viewModel="@id('vm') @init('com.taskmanager.zk.viewmodel.DashboardViewModel')" 
+            border="none" width="100%" height="100%">
+        <div sclass="dashboard">
+            <div sclass="header">
+                <h1 style="margin: 0; color: #667eea;">Task Manager</h1>
+                <button label="Logout" onClick="@command('logout')" style="background: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;"/>
+            </div>
+
+            <div sclass="stats">
+                <div sclass="stat-card">
+                    <div sclass="stat-value">${vm.totalTasks}</div>
+                    <div sclass="stat-label">Total Tasks</div>
+                </div>
+                <div sclass="stat-card">
+                    <div sclass="stat-value">${vm.completedTasks}</div>
+                    <div sclass="stat-label">Completed</div>
+                </div>
+                <div sclass="stat-card">
+                    <div sclass="stat-value">${vm.pendingTasks}</div>
+                    <div sclass="stat-label">Pending</div>
+                </div>
+                <div sclass="stat-card">
+                    <div sclass="stat-value">${vm.overdueTasks}</div>
+                    <div sclass="stat-label">Overdue</div>
+                </div>
+            </div>
+
+            <div sclass="task-section">
+                <hbox style="margin-bottom: 20px;">
+                    <button label="+ New Task" onClick="@command('newTask')" 
+                            style="background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;"/>
+                </hbox>
+
+                <listbox model="@load(vm.tasks)" emptyMessage="No tasks found" height="400px">
+                    <listhead>
+                        <listheader label="Title" width="30%"/>
+                        <listheader label="Description" width="30%"/>
+                        <listheader label="Due Date" width="15%"/>
+                        <listheader label="Status" width="15%"/>
+                        <listheader label="Actions" width="10%"/>
+                    </listhead>
+                    <template name="model">
+                        <listitem>
+                            <listcell label="@load(each.title)"/>
+                            <listcell label="@load(each.description)"/>
+                            <listcell label="@load(each.dueDate)"/>
+                            <listcell>
+                                <label value="@load(each.status)" 
+                                       style="@load(each.status eq 'COMPLETED' ? 'color: green;' : 'color: orange;')"/>
+                            </listcell>
+                            <listcell>
+                                <button label="Edit" onClick="@command('editTask', task=each)" iconSclass="z-icon-edit"/>
+                                <button label="Delete" onClick="@command('deleteTask', task=each)" iconSclass="z-icon-trash"/>
+                            </listcell>
+                        </listitem>
+                    </template>
+                </listbox>
+            </div>
+
+            <window title="${vm.editTask.id eq null ? 'New Task' : 'Edit Task'}" 
+                    visible="@load(vm.showForm)" mode="modal" width="500px" closable="true" onClose="@command('cancelEdit')">
+                <vbox spacing="10px" style="padding: 20px;">
+                    <hbox align="center">
+                        <label value="Title:" width="100px"/>
+                        <textbox value="@bind(vm.editTask.title)" width="300px"/>
+                    </hbox>
+                    <hbox align="center">
+                        <label value="Description:" width="100px"/>
+                        <textbox value="@bind(vm.editTask.description)" width="300px" rows="3"/>
+                    </hbox>
+                    <hbox align="center">
+                        <label value="Due Date:" width="100px"/>
+                        <datebox value="@bind(vm.editTask.dueDate)" format="yyyy-MM-dd" width="300px"/>
+                    </hbox>
+                    <hbox align="center">
+                        <label value="Status:" width="100px"/>
+                        <radiogroup selectedItem="@bind(vm.editTask.status)">
+                            <radio label="Pending" value="PENDING"/>
+                            <radio label="Completed" value="COMPLETED"/>
+                        </radiogroup>
+                    </hbox>
+                    <hbox spacing="10px" style="margin-top: 20px;">
+                        <button label="Save" onClick="@command('saveTask')" 
+                                style="background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 5px;"/>
+                        <button label="Cancel" onClick="@command('cancelEdit')" 
+                                style="background: #6c757d; color: white; border: none; padding: 10px 20px; border-radius: 5px;"/>
+                    </hbox>
+                </vbox>
+            </window>
+
+            <div sclass="ai-panel">
+                <div sclass="ai-header">🤖 AI Assistant</div>
+                <vbox spacing="10px">
+                    <textbox value="@bind(vm.aiQuery)" placeholder="Ask me anything..." width="100%"/>
+                    <button label="Ask" onClick="@command('askAI')" width="100%" 
+                            style="background: #667eea; color: white; border: none; padding: 8px; border-radius: 5px;"/>
+                    <div style="background: #f0f0f0; padding: 10px; border-radius: 5px; min-height: 60px;">
+                        <label value="@load(vm.aiResponse)" style="white-space: pre-wrap;"/>
+                    </div>
+                    <label value="Try: 'How many overdue tasks?', 'Show database structure', 'Total completed tasks'" 
+                           style="font-size: 11px; color: #999;"/>
+                </vbox>
+            </div>
+        </div>
+    </window>
+</zk>
